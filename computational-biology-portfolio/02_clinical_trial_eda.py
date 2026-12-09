@@ -48,10 +48,10 @@ import json
 import math
 import sys
 
+import matplotlib
 import numpy as np
 import pandas as pd
 
-import matplotlib
 matplotlib.use("Agg")          # headless-safe (Colab/Codespaces/CI)
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -472,9 +472,9 @@ def emit_notebook(py_source: str, nb_path: str) -> None:
             {"cell_type": "code", "execution_count": None, "metadata": {},
              "outputs": [],
              "source": [embedded,
-                        "\n\n# Notebook entry point: explicit empty argv (a bare main()\n"
+                        ("\n\n# Notebook entry point: explicit empty argv (a bare main()\n"
                         "# would parse the Jupyter kernel's connection-file arguments).\n"
-                        "main([])\n"]},
+                        "main([])\n")]},
         ],
     }
     with open(nb_path, "w", encoding="utf-8") as fh:

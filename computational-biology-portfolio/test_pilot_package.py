@@ -8,7 +8,6 @@ from pathlib import Path
 
 import docx
 import openpyxl
-
 from pilot_package_generator import (
     _clean_prisma_reason,
     build_pilot_package,

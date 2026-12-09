@@ -24,3 +24,6 @@ include = ["src*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests", "computational-biology-portfolio"]
+
+[tool.ruff.lint]
+ignore = ["BLE001", "S110", "S112"]

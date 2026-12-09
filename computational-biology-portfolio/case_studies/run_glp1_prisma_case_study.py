@@ -18,6 +18,7 @@ if str(COMPBIO_PKG) not in sys.path:
 
 import importlib.util
 
+
 def _load_mod(name: str, file_path: Path):
     spec = importlib.util.spec_from_file_location(name, str(file_path))
     assert spec and spec.loader

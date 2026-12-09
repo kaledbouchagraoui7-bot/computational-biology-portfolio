@@ -46,23 +46,20 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
-
 import openpyxl
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
-
-import docx
 from docx import Document
 from docx.enum.section import WD_ORIENT
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml.ns import nsdecls
 from docx.shared import Inches, Pt, RGBColor
-
+from matplotlib.patches import FancyBboxPatch
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
 
 REQUIRED_CSV_COLUMNS = [
     "record_id",
@@ -512,11 +509,11 @@ def generate_word_docx(
         ("Date of Search", config.get("date_of_search", "—")),
         (
             "PRISMA Accounting",
-            f"Identified: {prisma['total_identified']} | "
+            (f"Identified: {prisma['total_identified']} | "
             f"Duplicates Removed: {prisma['duplicates_removed']} | "
             f"Screened: {prisma['records_screened']} | "
             f"Full-Text Assessed: {prisma['reports_assessed_full_text']} | "
-            f"Included Studies: {prisma['studies_included']}",
+            f"Included Studies: {prisma['studies_included']}"),
         ),
         ("Methodological Appraisal Scope", summarize_rob_framework(records)["framework_summary"]),
     ]
@@ -645,7 +642,11 @@ def _load_pilot_legal_helpers():
         if cand.is_dir() and str(cand) not in sys.path:
             sys.path.insert(0, str(cand))
     try:
-        from legal_terms import append_terms_section_docx, append_terms_to_readme_xlsx, render_terms_txt
+        from legal_terms import (
+            append_terms_section_docx,
+            append_terms_to_readme_xlsx,
+            render_terms_txt,
+        )
         return append_terms_section_docx, append_terms_to_readme_xlsx, render_terms_txt
     except ImportError:
         pass
@@ -1019,13 +1020,13 @@ def _draw_arrow(ax, x1: float, y1: float, x2: float, y2: float) -> None:
         "",
         xy=(x2, y2),
         xytext=(x1, y1),
-        arrowprops=dict(
-            arrowstyle="-|>,head_length=0.6,head_width=0.35",
-            color="#1A1A1A",
-            lw=1.3,
-            shrinkA=0,
-            shrinkB=0,
-        ),
+        arrowprops={
+            "arrowstyle": "-|>,head_length=0.6,head_width=0.35",
+            "color": "#1A1A1A",
+            "lw": 1.3,
+            "shrinkA": 0,
+            "shrinkB": 0,
+        },
         zorder=4,
     )
 
@@ -1033,7 +1034,7 @@ def _draw_arrow(ax, x1: float, y1: float, x2: float, y2: float) -> None:
 def _clean_prisma_reason(reason_txt: str) -> str:
     """Normalize exclusion phrasing so PRISMA flowcharts stay executive-readable."""
     r = str(reason_txt or "").strip()
-    m = re.match(r"^Outside top-(\d+) recency cohort cap$", r, re.I)
+    m = re.match(r"^Outside top-(\d+) recency cohort cap$", r, re.IGNORECASE)
     if m:
         return f"Excluded beyond {m.group(1)}-study recency window"
     return r
@@ -1069,7 +1070,7 @@ def _resolve_footer_domain(config: dict[str, Any] | None = None) -> str:
                     continue
     if not cand or "kaledbouchagraoui7-bot" in cand.lower():
         return ""
-    return re.sub(r"^https?://", "", cand, flags=re.I).strip().rstrip("/")
+    return re.sub(r"^https?://", "", cand, flags=re.IGNORECASE).strip().rstrip("/")
 
 
 def generate_prisma_flowchart(

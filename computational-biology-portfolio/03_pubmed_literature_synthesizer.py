@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
 import os
 import re
 import sys
@@ -109,6 +108,7 @@ def clean_abstract_text(raw: str | None) -> str:
     if "<" in text and ">" in text:
         try:
             import warnings
+
             from bs4 import BeautifulSoup
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
@@ -232,8 +232,9 @@ def entrez_fetch(query: str, max_records: int) -> tuple[list[dict], int]:
 
 
 def _iter_pubmed_articles(raw: bytes):
-    from Bio import Entrez
     import io
+
+    from Bio import Entrez
     start_tag, end_tag = b"<PubmedArticle>", b"</PubmedArticle>"
     decl = raw[:raw.find(start_tag)] if start_tag in raw else b""
     preamble = b'<?xml version="1.0" ?>\n'
@@ -255,8 +256,7 @@ def _iter_pubmed_articles(raw: bytes):
             if "MedlineCitation" in doc:
                 yield doc
             else:
-                for art in doc.get("PubmedArticle", []):
-                    yield art
+                yield from doc.get("PubmedArticle", [])
         except Exception:
             pass
         pos = e + len(end_tag)
@@ -613,16 +613,16 @@ def write_dossier(records: list[dict], prisma: dict, path: str,
         f"# Regulatory Evidence Matrix — {drug_class}",
         f"### Systematic Surveillance Dossier: {indication}",
         "",
-        "> **Regulatory Notice:** Prepared for Clinical Evaluation Report (CER) / Investigator Brochure (IB) "
+        ("> **Regulatory Notice:** Prepared for Clinical Evaluation Report (CER) / Investigator Brochure (IB) "
         "evidence synthesis adhering to **ICH M4**, **ICH E6(R2)**, and **EU MDR 2017/745**. All rows "
-        "feature clickable PubMed/DOI links and extracted key regulatory findings.",
+        "feature clickable PubMed/DOI links and extracted key regulatory findings."),
         "",
         "## 1. Surveillance Metadata",
         f"- **Drug Class / Subject:** {drug_class}",
         f"- **Clinical Indication:** {indication}",
         f"- **Database Query:** `{query}`",
         f"- **Surveillance Recency Window:** {prisma['surveillance_window']} (Last 5 Years)",
-        f"- **Verification Protocol:** PRISMA 2020 Flow Audit (see `prisma_flow_statement.md` & `prisma_flow_diagram.png`)",
+        "- **Verification Protocol:** PRISMA 2020 Flow Audit (see `prisma_flow_statement.md` & `prisma_flow_diagram.png`)",
         f"- **Included Evidence Records:** {len(records)} studies",
         "",
         "## 2. Executive Summary — 5 Most Recent High-Impact Findings",

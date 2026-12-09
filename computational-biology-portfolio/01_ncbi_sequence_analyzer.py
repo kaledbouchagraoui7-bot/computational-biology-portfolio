@@ -217,8 +217,7 @@ def _looks_like_block_page(data: bytes) -> bool:
     cryptic 'mismatched tag' errors; detecting it here turns the block into a
     retryable transport failure instead."""
     head = data.lstrip()[:512].lower()
-    return (head.startswith(b"<!doctype html") or head.startswith(b"<html")
-            or b"www error blocked" in head)
+    return (head.startswith((b"<!doctype html", b"<html")) or b"www error blocked" in head)
 
 
 def _entrez_request(fn, *args, **kwargs):
