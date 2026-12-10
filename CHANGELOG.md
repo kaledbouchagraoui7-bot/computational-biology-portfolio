@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- **Track 1 — Virtual Spatial Transcriptomics from H&E (`src/spatial_biology/virtual_histology.py`):**
+  - Deterministic **Synthetic Benchmark** H&E tissue patch morphology generator (`324` spots, `8` hematoxylin/eosin/stain-ratio/texture/spatial-context features) paired with `6` target markers (`COL1A1`, `EPCAM`, `CD3D`, `VEGFA`, `MKI67`, `ACTA2`).
+  - Pure-NumPy `5`-fold cross-validated regularized Ridge regression (`predict_expression_from_he`, zero SciPy dependency) achieving mean `Pearson r = 0.8774`, `Spearman rho = 0.819`, `R^2 = 0.7704`, and biomarker `AUROC = 0.912` (top marker `CD3D`: `r = 0.9101`, `AUROC = 0.9601`).
+  - Exports `virtual_histology_metrics.json` and 300-DPI `virtual_histology_predictions.png`/`.svg`.
+- **Track 3 — Virtual Cell Signed GRN Perturbation Engine (`src/virtual_cell/`):**
+  - Deterministic **Synthetic Benchmark** 10-gene signed Gene Regulatory Network (`TGFB1`, `SMAD3`, `COL1A1`, `VEGFA`, `KDR`, `IFNG`, `STAT1`, `CXCL10`, `CD274`, `MKI67`, `15` directed signed edges) with damped nonlinear Hill/saturation signal propagation in pure NumPy.
+  - Simulates `TGFB1_KO`, `VEGFA_BLOCKADE`, `IFNG_STIMULATION`, and `DUAL_TGFB1_VEGFA_KO`, computing `delta_log2FC`, pathway activity shifts, and held-out synthetic cohort accuracy (`Pearson r = 0.9765`, `cosine similarity = 0.9764`, `directional concordance = 0.9118`).
+  - Exports `virtual_cell_metrics.json` and 300-DPI `virtual_cell_perturbation_map.png`/`.svg`.
+- **Automated Tests (`tests/test_virtual_histology_and_perturbation.py`):** Added isolated `tmp_path` unit tests covering H&E cross-validation vs. noise control, AUROC bounds, GRN directional concordance, prediction accuracy, and 300-DPI PNG/SVG verification.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added
