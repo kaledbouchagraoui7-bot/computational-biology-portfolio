@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-12-10
+
+### Added
+- **Real 10x Genomics Visium Tissue Pipeline (`src/spatial_biology/real_visium_runner.py`):**
+  - Downloads, caches (`data/cache/`), and parses the public **10x Genomics Visium `V1_Adult_Mouse_Brain` (Mouse Brain Coronal Section)** Matrix Market & spatial coordinates (`2,702` raw spots, `32,285` genes, `413` analyzed HVGs + mitochondrial QC genes).
+  - Runs spatial QC, k-NN spatial graph (`k = 6`), PCA + k-means spatial clustering (`6` clusters), permutation-tested **Moran's I** SVG detection (top SVGs: `Pmch` `I = 0.8550`, `Ttr` `I = 0.8381`, `Agt` `I = 0.7337`, `Sparc` `I = 0.7233`, `Calb2` `I = 0.7114`, `FDR = 0.005`), and cluster neighborhood enrichment (`max z = 33.559`).
+  - Exports `output/spatial_biology_run/real_visium_metrics.json` and 300-DPI `output/spatial_biology_run/real_visium_tissue_analysis.png`/`.svg`.
+- **Offline Tests (`tests/test_real_visium_runner.py`):** Added isolated `tmp_path` unit & integration tests (zero live network calls inside `pytest`), bringing the suite to `46/46` passing tests.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

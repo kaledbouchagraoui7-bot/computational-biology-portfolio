@@ -40,3 +40,4 @@ dist/
 .env
 *.key
 .runtime/
+data/cache/

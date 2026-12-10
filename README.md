@@ -83,3 +83,8 @@ python -m unittest test_pilot_package.py -v
 
 `python -m src.prisma_consort_qc manuscript.md [--min-coverage 80]` screens a systematic-review manuscript against the 27 PRISMA 2020 items (keyword evidence; a screening aid, not a substitute for human review). Exit code 0 = pass, 1 = below threshold, 2 = file error.
 
+
+
+### v1.3.0 — Real 10x Genomics Visium Tissue Pipeline
+- **`src/spatial_biology/real_visium_runner.py`**: Downloads and caches (`data/cache/`) the public **10x Genomics Visium `V1_Adult_Mouse_Brain`** (Mouse Brain Coronal Section) Matrix Market & spatial coordinates (`2,702` raw spots, `32,285` genes), runs spatial QC, `k=6` spatial graph, PCA + k-means clustering (`6` clusters), permutation-tested Moran's I SVG detection (top SVGs: `Pmch` `I = 0.8550`, `Ttr` `I = 0.8381`, `Agt` `I = 0.7337`, `FDR = 0.005`), and neighborhood enrichment (`max z = 33.559`), exporting `output/spatial_biology_run/real_visium_metrics.json` and 300-DPI `real_visium_tissue_analysis.png`/`.svg`.
+- **`tests/test_real_visium_runner.py`**: 100% offline `tmp_path`-isolated tests (`46/46` total passing tests).

@@ -1,6 +1,6 @@
 {
   "title": "Sentinel: Computational Biology, Spatial Transcriptomics & Clinical/Regulatory Automation Suite",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "license": "MIT",
   "upload_type": "software",
   "description": "Reproducible ALCOA+ computational biology, spatial transcriptomics (Visium/Xenium/CosMx QC, Moran's I spatial autocorrelation, neighborhood enrichment, ligand-receptor scoring, SOPA/HTAN/HuBMAP benchmarks, synthetic H&E virtual spatial transcriptomics), Virtual Cell signed GRN perturbation simulation, PRISMA 2020, and clinical/regulatory automation suite.",
