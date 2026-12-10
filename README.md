@@ -27,6 +27,17 @@ This repository automates the three highest-friction mechanical workflows in **c
 | **05 — Virtual Spatial Transcriptomics from H&E (`v1.2.0`)**<br>[`src/spatial_biology/virtual_histology.py`](src/spatial_biology/virtual_histology.py) | **Synthetic Benchmark · Histopathology-to-ST (Pure NumPy)** | Deterministic synthetic H&E morphology patch generator (`324` spots, hematoxylin/eosin/stain-ratio/texture/neighborhood context) + 5-fold CV regularized Ridge regression predicting `COL1A1`, `EPCAM`, `CD3D`, `VEGFA`, `MKI67`, `ACTA2` (`mean r = 0.8774`, `AUROC = 0.912`, 300-DPI PNG/SVG). |
 | **06 — Virtual Cell Perturbation Simulator (`v1.2.0`)**<br>[`src/virtual_cell/`](src/virtual_cell/) | **Synthetic Benchmark · Signed GRN + Hill Saturation (Pure NumPy)** | 10-gene signed GRN (`15` directed edges) with nonlinear Hill/saturation propagation simulating `TGFB1_KO`, `VEGFA_BLOCKADE`, `IFNG_STIMULATION`, and `DUAL_TGFB1_VEGFA_KO` (`r = 0.9765`, `cosine = 0.9764`, `concordance = 0.9118` vs. held-out synthetic cohort; 300-DPI PNG/SVG). |
 | **07 — Real Human Visium H&E-to-Spatial-Expression (`v1.4.0`)**<br>[`src/spatial_biology/real_human_hne_visium.py`](src/spatial_biology/real_human_hne_visium.py) | **Real Public Human Tissue · 10x Genomics `V1_Human_Lymph_Node`** | Real human lymph node Visium (`4,035` raw -> `4,030` QC-passed spots, `36,601` raw genes, `include_hires_tiff=False`, zero PHI); top Moran's I human markers `CCL21` (`I = 0.7057`), `IGHG1` (`I = 0.6821`), `IGHG4` (`I = 0.6774`); `28` strictly-H&E RGB/OD/Sobel patch features predicting top `10` human SVGs via 5-fold CV Ridge (`mean r = 0.3523`, `AUROC = 0.6926`, top marker `TMSB4X` `r = 0.4444` vs. shuffled control `r = -0.0068`, `AUROC = 0.4922`; 300-DPI PNG/SVG). |
+| **08 — Real Human Spatial GRN & In-Silico Perturbation (`v1.5.0`)**<br>[`src/spatial_biology/real_human_grn_perturbation.py`](src/spatial_biology/real_human_grn_perturbation.py) | **Real Public Human Tissue · Empirical Ridge + Partial-Corr GRN** | Runs directly on cached `V1_Human_Lymph_Node` (`4,033` QC-passed spots, zero PHI); infers `216` directed signed edges across top `20` immune/stromal SVGs (`CCL21`, `IGHG1`, `IGHG4`, `TMSB4X`, `CD74`, etc.); in-silico linear response perturbations (`CCL21` KD `L2 = 0.7488` vs. permuted control `0.0028`, `264.66x`; `IGHG1` KD `L2 = 1.0353` vs. `0.0015`, `704.88x`; `p = 0.0244`, 95% bootstrap CIs; computational in-silico perturbation, not wet-lab validation; 300-DPI PNG/SVG). |
+
+## Real Public Data vs. Synthetic Benchmark Transparency
+
+| Pipeline / Module | Data Source | Status | Validation & Disclaimer |
+|---|---|---|---|
+| `real_human_grn_perturbation.py` (`v1.5.0`) | **Real Public Human Tissue** (`10x Genomics V1_Human_Lymph_Node`, `4,033` QC spots) | **Real Data (Zero PHI)** | Spot-level bootstrap 95% CIs + permuted-graph negative control (`p = 0.0244`). Computational in-silico perturbation, not wet-lab validation. |
+| `real_human_hne_visium.py` (`v1.4.0`) | **Real Public Human Tissue** (`10x Genomics V1_Human_Lymph_Node`, `4,030` QC spots + hires H&E) | **Real Data (Zero PHI)** | 5-fold CV Ridge (`r = 0.3523`, `AUROC = 0.6926`) vs. shuffled-label control (`r = -0.0068`, `AUROC = 0.4922`). |
+| `real_visium_runner.py` (`v1.3.0`) | **Real Public Mouse Tissue** (`10x Genomics V1_Adult_Mouse_Brain`, `2,702` spots) | **Real Data (Zero PHI)** | Permutation-tested Moran's I (`Pmch` `I = 0.8550`, `FDR = 0.005`) & neighborhood enrichment (`max z = 33.559`). |
+| `virtual_histology.py` & `src/virtual_cell/` (`v1.2.0`) | Deterministic Synthetic H&E & 10-gene Signed GRN | **Synthetic Benchmark** | Explicitly labeled synthetic benchmarks for rapid offline algorithm & unit-test verification. |
+| `spatial_qc_pipeline.py` (`v1.1.0`) | Deterministic Synthetic Visium Tissue (`320` spots, `4` domains) | **Synthetic Benchmark** | Core scverse-compatible QC, Moran's I, neighborhood enrichment, and ligand-receptor engine reused by real Visium runners. |
 
 ## Automation Boundaries: What Code Does vs. Human Judgment
 
@@ -85,6 +96,34 @@ python -m unittest test_pilot_package.py -v
 `python -m src.prisma_consort_qc manuscript.md [--min-coverage 80]` screens a systematic-review manuscript against the 27 PRISMA 2020 items (keyword evidence; a screening aid, not a substitute for human review). Exit code 0 = pass, 1 = below threshold, 2 = file error.
 
 
+
+## Spatial Biology & Real Human Visium Quickstart
+
+```bash
+# Run real human lymph node Visium H&E-to-spatial-expression pipeline (v1.4.0)
+python -m src.spatial_biology.real_human_hne_visium
+
+# Run real human lymph node spatial GRN & in-silico perturbation pipeline (v1.5.0)
+python -m src.spatial_biology.real_human_grn_perturbation
+
+# Run full offline test suite (zero live network calls)
+pytest -q
+```
+
+## Citation
+
+If you use this software, please cite the Zenodo concept archive (see [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@software{bouchagraoui2026sentinel,
+  author  = {Bouchagraoui, Kaled},
+  title   = {Sentinel: Computational Biology, Spatial Transcriptomics & Clinical/Regulatory Automation Suite},
+  version = {1.5.0},
+  year    = {2026},
+  doi     = {10.5281/zenodo.24256652},
+  url     = {https://github.com/kaledbouchagraoui7-bot/computational-biology-portfolio}
+}
+```
 
 ### v1.3.0 — Real 10x Genomics Visium Tissue Pipeline
 - **`src/spatial_biology/real_visium_runner.py`**: Downloads and caches (`data/cache/`) the public **10x Genomics Visium `V1_Adult_Mouse_Brain`** (Mouse Brain Coronal Section) Matrix Market & spatial coordinates (`2,702` raw spots, `32,285` genes), runs spatial QC, `k=6` spatial graph, PCA + k-means clustering (`6` clusters), permutation-tested Moran's I SVG detection (top SVGs: `Pmch` `I = 0.8550`, `Ttr` `I = 0.8381`, `Agt` `I = 0.7337`, `FDR = 0.005`), and neighborhood enrichment (`max z = 33.559`), exporting `output/spatial_biology_run/real_visium_metrics.json` and 300-DPI `real_visium_tissue_analysis.png`/`.svg`.

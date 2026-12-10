@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.5.0] - 2026-12-10
+
+### Added
+- **Real Human Tissue Spatial GRN Inference & In-Silico Pathway Perturbation (`src/spatial_biology/real_human_grn_perturbation.py`):**
+  - Runs directly on the cached public **10x Genomics Visium `V1_Human_Lymph_Node`** dataset (`4,033` QC-passed human spots, zero PHI).
+  - Infers an empirical, L2-regularized gene-to-gene predictor matrix (Ridge) paired with regularized partial correlations across the top `20` spatially variable human immune & stromal genes (`CCL21`, `IGHG1`, `IGHG4`, `TMSB4X`, `CXCL13`, `MS4A1`, `CD74`, etc.), yielding `216` directed signed edges.
+  - Performs real-matrix in-silico pathway perturbations via damped linear response propagation with `40` spot-level bootstrap replicates (95% CIs) and `40` permuted-graph negative controls (explicitly noting this is computational in-silico perturbation on public Visium data, not wet-lab validation):
+    - `CCL21_PARACORTEX_KD`: downstream L2 shift `0.7488` (95% CI `[0.7197, 0.8200]`) vs. permuted control `0.0028` (`264.66x` enrichment, `p = 0.0244`).
+    - `IGHG1_BCELL_ATTENUATION`: downstream L2 shift `1.0353` (95% CI `[1.0226, 1.1372]`) vs. permuted control `0.0015` (`704.88x` enrichment, `p = 0.0244`).
+    - `CD74_ANTIGEN_PRESENTATION_KD`: downstream L2 shift `0.9145` (95% CI `[0.8861, 1.0056]`) vs. permuted control `0.0041` (`221.80x` enrichment, `p = 0.0244`).
+  - Exports `output/spatial_biology_run/real_human_grn_metrics.json` and 300-DPI `output/spatial_biology_run/real_human_lymph_node_grn.{png,svg}`.
+- **Offline Tests (`tests/test_real_human_grn_perturbation.py`):** Added `3` isolated `tmp_path` offline unit/integration tests (zero network calls inside `pytest`), bringing the suite to `52/52` passing tests.
+- **Repository Polish:** Added real-vs-synthetic transparency table and Zenodo citation block to `README.md`, and configured GitHub repository topics (`spatial-transcriptomics`, `digital-pathology`, `visium`, `bioinformatics`, `computational-biology`, `scverse`, `open-science`).
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
