@@ -5,17 +5,18 @@ type: software
 authors:
   - family-names: "Bouchagraoui"
     given-names: "Kaled"
+    orcid: "https://orcid.org/0009-0002-0808-5929"
 version: "1.5.0"
 date-released: "2026-12-10"
 license: MIT
-repository-code: "https://github.com/kaledbouchagraoui7-bot/computational-biology-portfolio"
+repository-code: "https://github.com/Kaled-Bouchagraoui/computational-biology-portfolio"
 doi: "10.5281/zenodo.24256652"
 keywords:
   - computational-biology
   - spatial-transcriptomics
-  - virtual-histology
+  - digital-pathology
+  - visium
   - virtual-cell
   - clinical-trials
   - prisma-2020
-  - regulatory-affairs
-  - alcoa-plus
+  - open-science

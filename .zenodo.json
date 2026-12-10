@@ -3,20 +3,21 @@
   "version": "1.5.0",
   "license": "MIT",
   "upload_type": "software",
-  "description": "Reproducible ALCOA+ computational biology, spatial transcriptomics (real human 10x Genomics Visium H&E-to-spatial-expression pathology pipeline, empirical human spatial GRN inference & in-silico pathway perturbation with bootstrap CIs and permuted-graph controls, mouse brain Visium QC, Moran's I spatial autocorrelation, neighborhood enrichment, ligand-receptor scoring, SOPA/HTAN/HuBMAP benchmarks, synthetic H&E virtual spatial transcriptomics), Virtual Cell signed GRN perturbation simulation, PRISMA 2020, and clinical/regulatory automation suite.",
+  "description": "Independent, AI-assisted open-source computational biology, spatial transcriptomics (public 10x Genomics Visium human lymph node H&E-to-expression Ridge regression, empirical spatial GRN inference and in-silico linear response perturbation with bootstrap CIs and permuted-graph controls, adult mouse brain Visium QC and Moran's I), synthetic benchmarks, and PRISMA 2020 / clinical literature automation suite.",
   "creators": [
     {
-      "name": "Bouchagraoui, Kaled"
+      "name": "Bouchagraoui, Kaled",
+      "orcid": "0009-0002-0808-5929"
     }
   ],
   "keywords": [
     "computational-biology",
     "spatial-transcriptomics",
-    "virtual-histology",
+    "digital-pathology",
+    "visium",
     "virtual-cell",
     "clinical-data-management",
     "prisma-2020",
-    "regulatory-affairs",
-    "alcoa-plus"
+    "open-science"
   ]
 }

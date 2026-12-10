@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!60!black
+}
+
+\title{\textbf{Independent Technical Report: Reproducible Spatial Transcriptomics, H\&E Morphology Prediction, and In-Silico GRN Perturbation on Public 10x Genomics Human Lymph Node Visium Data}}
+\author{Kaled Bouchagraoui\\
+  \small ORCID: \href{https://orcid.org/0009-0002-0808-5929}{0009-0002-0808-5929} \quad $\cdot$ \quad GitHub: \href{https://github.com/Kaled-Bouchagraoui/computational-biology-portfolio}{Kaled-Bouchagraoui/computational-biology-portfolio}\\
+  \small Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24256652}{10.5281/zenodo.24256652} \quad $\cdot$ \quad Release v1.5.0 (MIT License)}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This independent, AI-assisted technical report documents two reproducible, dependency-light Python pipelines (\texttt{real\_human\_hne\_visium.py} and \texttt{real\_human\_grn\_perturbation.py}) evaluated directly on the public 10x Genomics Visium \texttt{V1\_Human\_Lymph\_Node} spatial transcriptomics dataset (zero patient PHI). First, we test whether 28 deterministic hematoxylin--eosin (H\&E) optical-density and texture features cropped from spot-centered histological patches predict spatial variation in top human immune markers under 5-fold cross-validated Ridge regression, achieving a modest but reproducible signal (mean Pearson $r = 0.3523$, top-quartile $\text{AUROC} = 0.6926$; top marker \texttt{TMSB4X} $r = 0.4444$) relative to a shuffled-label negative control ($r = -0.0068$, $\text{AUROC} = 0.4922$). Second, we infer an empirical L2-regularized gene-to-gene predictor and partial-correlation network across 20 spatially variable immune and stromal genes (216 directed signed edges) and evaluate damped linear-response \emph{in-silico} knockdowns (\texttt{CCL21}, \texttt{IGHG1}, \texttt{CD74}) against 40 permuted-graph negative controls with 40 spot-level bootstrap replicates (221.8$\times$--704.9$\times$ downstream L2 shift enrichment, permutation $p = 0.0244$). All perturbation outputs represent observational co-expression propagation rather than wet-lab or causal experimental validation.
+\end{abstract}
+
+\section{Biological Question}
+Human secondary lymphoid organs such as the lymph node exhibit sharply compartmentalized microanatomy, separating T-cell paracortical zones (marked by chemokines such as \texttt{CCL21}) from B-cell follicles and plasma-cell niches (marked by immunoglobulin transcripts such as \texttt{IGHG1} and \texttt{IGHG4}). Two quantitative questions motivate this open-source benchmark:
+\begin{enumerate}
+  \item \textbf{Histology-to-expression predictability:} How much spatial variance in top human lymph node spatially variable genes (SVGs) can be explained strictly by deterministic, handcrafted H\&E stain and texture features without deep-learning weights?
+  \item \textbf{Empirical spatial co-expression coupling:} When an L2-regularized gene regulatory / co-expression matrix is inferred directly from real human Visium spots, how strongly do \emph{in-silico} single-gene knockdowns propagate across immune niches compared against a marginal-preserving permuted-graph null?
+\end{enumerate}
+
+\section{Public Data Sources and Zero-PHI Compliance}
+All real-tissue analyses use the publicly distributed 10x Genomics Visium dataset \texttt{V1\_Human\_Lymph\_Node} (Space Ranger v1.1.0; \texttt{filtered\_feature\_bc\_matrix.tar.gz} and \texttt{spatial.tar.gz}, \texttt{include\_hires\_tiff=False}, zero patient-identifying metadata). Secondary cross-species QC verification uses \texttt{V1\_Adult\_Mouse\_Brain} (2,702 spots). All unit tests (\texttt{52/52} passing) run 100\% offline in isolated \texttt{tmp\_path} directories on synthetic tissue generators with zero live network calls.
+
+\section{Methodology}
+
+\subsection{Spatial QC and Moran's I Autocorrelation}
+Spots are filtered on minimum total counts ($\ge 50$), minimum detected genes ($\ge 10$), and maximum human mitochondrial transcript fraction (\texttt{MT-} $\le 35\%$), yielding 4,030--4,033 QC-passed human spots (median 7,358 counts/spot, 2.84\% mitochondrial). Counts are library-size normalized to $10^4$ per spot and $\log(1+x)$ transformed. A row-standardized $k = 6$ spatial $k$-nearest-neighbor graph $W$ is constructed on full-resolution spot coordinates, and global Moran's $I$ is computed with permutation testing to rank non-mitochondrial SVGs.
+
+\subsection{H\&E Patch Feature Extraction and 5-Fold CV Ridge}
+For each QC-passed spot, a square RGB patch centered on the scaled hires H\&E image ($2000 \times 1921$ px) is cropped and summarized into 28 deterministic features: RGB channel means/standard deviations/quantiles, Ruifrok \& Johnston (2001) optical-density Hematoxylin and Eosin stain channels, Sobel gradient texture magnitude, grayscale intensity variance, and color saturation. Regularized Ridge regression ($\alpha = 10.0$) is evaluated via 5-fold cross-validation predicting log-normalized expression of the top 10 human SVGs, paired with a shuffled-label negative control.
+
+\subsection{Empirical Spatial GRN Inference and In-Silico Linear Response}
+Across the top $G = 20$ spatially variable immune and stromal genes (prioritizing \texttt{CCL21}, \texttt{IGHG1}, \texttt{IGHG4}, \texttt{TMSB4X}, \texttt{CXCL13}, \texttt{MS4A1}, \texttt{CD74}, and other top Moran's $I$ SVGs), standardized expression $Z \in \mathbb{R}^{N \times G}$ is used to fit:
+\begin{itemize}
+  \item An L2-regularized gene-to-gene predictor matrix $B \in \mathbb{R}^{G \times G}$ ($B_{jj} = 0$, $\lambda = 0.15 N$).
+  \item A shrunk partial correlation matrix $P$ derived from the regularized precision matrix $\Theta = \big((1-\gamma)\hat{\Sigma} + \gamma I\big)^{-1}$ ($\gamma = 0.10$).
+\end{itemize}
+Directed edges $(s \to t)$ satisfying $|B_{ts}| \ge 0.04$ and $|P_{ts}| \ge 0.02$ are retained and spectrally normalized ($\rho(B_{\text{prop}}) \le 0.80$). An \emph{in-silico} perturbation vector $u$ ($-2.0$ SD knockdown on target gene(s)) is propagated via damped linear response:
+\[
+  \Delta x = (I - d \, B_{\text{prop}})^{-1} u, \qquad d = 0.65.
+\]
+Uncertainty is quantified by 40 spot-level bootstrap resamples (95\% percentile CIs). Statistical specificity is tested against 40 permuted-graph negative controls in which each gene column is independently permuted across spots prior to re-inferring $B_{\text{perm}}$ and $P_{\text{perm}}$.
+
+\section{Quantitative Results}
+
+\begin{table}[h]
+\centering
+\caption{Summary of empirical metrics on public 10x Genomics \texttt{V1\_Human\_Lymph\_Node} data.}
+\label{tab:results}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Analysis / Perturbation} & \textbf{Real Human Tissue} & \textbf{Negative Control} & \textbf{Validation} \\
+\midrule
+Top Moran's $I$ SVGs & \texttt{CCL21} $I=0.7057$, \texttt{IGHG1} $I=0.6821$ & --- & BH $\text{FDR} = 0.02$ \\
+H\&E 5-fold CV Ridge (10 SVGs) & Mean $r=0.3523$, $\text{AUROC}=0.6926$ & $r=-0.0068$, $\text{AUROC}=0.4922$ & Top: \texttt{TMSB4X} $r=0.4444$ \\
+\texttt{CCL21} Paracortex KD (L2 shift) & $0.7488$ (95\% CI $[0.7197, 0.8200]$) & $0.0028$ (perm.\ graph) & $264.66\times$, $p=0.0244$ \\
+\texttt{IGHG1} B-Cell KD (L2 shift) & $1.0353$ (95\% CI $[1.0226, 1.1372]$) & $0.0015$ (perm.\ graph) & $704.88\times$, $p=0.0244$ \\
+\texttt{CD74} APC/MHC-II KD (L2 shift) & $0.9145$ (95\% CI $[0.8861, 1.0056]$) & $0.0041$ (perm.\ graph) & $221.80\times$, $p=0.0244$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Figure Captions}
+\begin{itemize}
+  \item \textbf{Figure 1 (\texttt{real\_human\_hne\_visium\_pathology.\{png,svg\}}):} Real human lymph node H\&E tissue section (\texttt{V1\_Human\_Lymph\_Node}, 4,030 QC-passed spots) alongside ground-truth vs.\ 5-fold CV Ridge H\&E-predicted spatial expression of \texttt{TMSB4X} ($r = 0.4444$, $\text{AUROC} = 0.7168$) and per-gene Pearson $r$ / AUROC benchmarks against the shuffled-label control.
+  \item \textbf{Figure 2 (\texttt{real\_human\_lymph\_node\_grn.\{png,svg\}}):} Three-panel summary of the empirical human lymph node spatial GRN: (A) 20-gene immune/stromal network (216 directed signed edges, node size scaled by Moran's $I$), (B) \emph{in-silico} perturbation shift heatmap ($\Delta z$) across \texttt{CCL21}, \texttt{IGHG1}, and \texttt{CD74} knockdowns, and (C) downstream L2 shift comparison with 95\% bootstrap CIs versus 40 permuted-graph negative controls.
+\end{itemize}
+
+\section{Limitations}
+\begin{enumerate}
+  \item \textbf{Observational co-expression vs.\ causality:} Linear response propagation on steady-state Visium data captures statistical co-expression coupling, not causal regulatory directionality or wet-lab perturbation outcomes.
+  \item \textbf{Multicellular spot resolution:} Standard Visium spots ($\sim 55\,\mu\text{m}$) aggregate multiple cells; inferred edges reflect both intracellular co-regulation and shared local cell-type abundance across lymphoid niches.
+  \item \textbf{Single-section, linear baseline:} Only one public human lymph node section is analyzed here, and H\&E prediction uses handcrafted linear features rather than foundation pathology models. Generalization across patients, scanners, and staining protocols is not established.
+  \item \textbf{Permutation resolution:} With 40 permuted-graph replicates, the minimum achievable empirical $p$-value is $1/(40+1) = 0.0244$; larger permutation budgets are recommended for formal hypothesis testing.
+\end{enumerate}
+
+\section{License and Reproducibility}
+Released under the MIT License. All code, offline tests (\texttt{52/52} passing, \texttt{ruff} 0 errors), and JSON/SVG/PNG export scripts are archived at \href{https://github.com/Kaled-Bouchagraoui/computational-biology-portfolio}{github.com/Kaled-Bouchagraoui/computational-biology-portfolio} and Zenodo (\href{https://doi.org/10.5281/zenodo.24256652}{10.5281/zenodo.24256652}).
+
+\section*{Primary References}
+\begin{enumerate}
+  \item 10x Genomics (2020). \emph{Human Lymph Node (FFPE/Fresh Frozen) Spatial Gene Expression Dataset by Space Ranger 1.1.0} (\texttt{V1\_Human\_Lymph\_Node}).
+  \item Ruifrok, A. C., \& Johnston, D. A. (2001). Quantification of histochemical staining by color deconvolution. \emph{Analytical and Quantitative Cytology and Histology}, 23(4), 291--299.
+  \item Moran, P. A. P. (1950). Notes on continuous stochastic phenomena. \emph{Biometrika}, 37(1/2), 17--23.
+  \item Palla, G., Spitzer, H., Klein, M., et al. (2022). Squidpy: a scalable framework for spatial omics analysis. \emph{Nature Methods}, 19, 171--178.
+\end{enumerate}
+
+\end{document}
