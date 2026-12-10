@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.4.0] - 2026-12-10
+
+### Added
+- **Real Human Tissue 10x Genomics Visium H&E-to-Spatial-Expression Pathology Pipeline (`src/spatial_biology/real_human_hne_visium.py`):**
+  - Downloads, caches (`data/cache/V1_Human_Lymph_Node/`), and parses the public **10x Genomics Visium `V1_Human_Lymph_Node` (Human Lymph Node)** dataset (`include_hires_tiff=False`, zero PHI; `4,035` raw spots, `36,601` raw genes -> `4,030` QC-passed spots, `133` analyzed HVGs + human `MT-` QC genes, `2000 x 1921` hires RGB H&E image).
+  - Runs deterministic spatial QC (median `7,358` counts/spot, `2.84%` mitochondrial), k-NN spatial graph (`k = 6`), and permutation-tested **Moran's I** SVG detection (top human lymph node markers: `CCL21` `I = 0.7057`, `IGHG1` `I = 0.6821`, `IGHG4` `I = 0.6774`, `FDR = 0.02`).
+  - Extracts `28` deterministic pathology features per spot strictly from cropped real H&E RGB patches (RGB mean/std/quantiles, Ruifrok & Johnston optical-density Hematoxylin/Eosin stain channels, Sobel gradient texture magnitude, grayscale intensity variance, and color saturation — pure NumPy/Pillow, zero PyTorch downloads).
+  - Fits `5`-fold cross-validated regularized Ridge regression (`alpha = 10.0`) predicting real log-normalized expression of the top `10` human SVGs strictly from H&E patch features: mean `Pearson r = 0.3523`, `Spearman rho = 0.3846`, `R^2 = 0.1258`, top-quartile `AUROC = 0.6926` (top-predicted human marker `TMSB4X`: `r = 0.4444`, `AUROC = 0.7168`) vs. shuffled-label negative control (`r = -0.0068`, `AUROC = 0.4922`).
+  - Exports `output/spatial_biology_run/real_human_hne_visium_metrics.json` and 300-DPI `output/spatial_biology_run/real_human_hne_visium_pathology.{png,svg}`.
+- **Offline Tests (`tests/test_real_human_hne_visium.py`):** Added `3` isolated `tmp_path` offline unit/integration tests using in-memory synthetic RGB tissue images (zero live network calls inside `pytest`), bringing the suite to `49/49` passing tests.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
